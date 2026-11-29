@@ -49,7 +49,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -r requirements-label.txt     # AC energy-label scanner
 cp .env.example .env                               # then fill in the Supabase keys and tokens
-.venv/bin/uvicorn app.main:app --env-file .env --port 8080
+.venv/bin/uvicorn app.main:app --env-file .env --port 8080    # add --host 0.0.0.0 for a physical phone
 ```
 `.env` holds the project's secret keys and is not included in this package. On Windows use `.venv\Scripts\` instead
 of `.venv/bin/`.
@@ -61,18 +61,39 @@ Build the dataset with `./scripts/build_kaggle_zip.sh`, upload it as a private K
 `ecowatt-backend/README.md`.
 
 ### 4. App
+
+The app reaches the backend at `API_BASE_URL`, which depends on the device. A physical phone must be on the same Wi-Fi
+as the backend, and the backend must then be started with `--host 0.0.0.0` (find the computer's IP with
+`ipconfig getifaddr en0` on macOS).
+
+| Device | Backend start | `API_BASE_URL` |
+|---|---|---|
+| iOS Simulator | default | `http://127.0.0.1:8080` |
+| Physical iPhone | `--host 0.0.0.0` | `http://<computer IP>:8080` |
+| Android emulator | default | `http://10.0.2.2:8080` |
+| Physical Android phone | `--host 0.0.0.0` | `http://<computer IP>:8080` |
+| Chrome (web) | default | `http://127.0.0.1:8080` |
+
 ```bash
 cd ecowatt-app
 flutter pub get
-flutter run -d chrome --web-port 5050 --dart-define=API_BASE_URL=http://127.0.0.1:8080
 ```
-For the iOS Simulator, run `open -a Simulator` and use `-d iPhone`. For the Android emulator use
-`--dart-define=API_BASE_URL=http://10.0.2.2:8080`.
 
-For an Android phone on the same Wi-Fi as the backend, start the backend with `--host 0.0.0.0` and build the app with
-the computer's local IP address, for example
-`flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.20:8080`, then install
-`build/app/outputs/flutter-apk/app-debug.apk` on the phone.
+**iPhone**
+- iOS Simulator: `open -a Simulator`, then
+  `flutter run -d iPhone --dart-define=API_BASE_URL=http://127.0.0.1:8080`
+- Physical iPhone: turn on Developer Mode on the phone, open `ios/Runner.xcworkspace` in Xcode and pick your Apple ID
+  under **Runner → Signing & Capabilities → Team**, then
+  `flutter run --release -d <iPhone name> --dart-define=API_BASE_URL=http://<computer IP>:8080`
+
+**Android**
+- Emulator: start one from Android Studio's Device Manager, then
+  `flutter run -d emulator --dart-define=API_BASE_URL=http://10.0.2.2:8080`
+- Physical phone: `flutter build apk --debug --dart-define=API_BASE_URL=http://<computer IP>:8080`, then copy
+  `build/app/outputs/flutter-apk/app-debug.apk` to the phone and open it to install
+
+**Web**
+- `flutter run -d chrome --web-port 5050 --dart-define=API_BASE_URL=http://127.0.0.1:8080`
 
 ## Using the app
 
