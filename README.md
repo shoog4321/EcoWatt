@@ -69,6 +69,11 @@ flutter run -d chrome --web-port 5050 --dart-define=API_BASE_URL=http://127.0.0.
 For the iOS Simulator, run `open -a Simulator` and use `-d iPhone`. For the Android emulator use
 `--dart-define=API_BASE_URL=http://10.0.2.2:8080`.
 
+For an Android phone on the same Wi-Fi as the backend, start the backend with `--host 0.0.0.0` and build the app with
+the computer's local IP address, for example
+`flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.20:8080`, then install
+`build/app/outputs/flutter-apk/app-debug.apk` on the phone.
+
 ## Using the app
 
 1. **Sign up** with name, email, phone (`05XXXXXXXX`) and password, then enter home details and answer the questionnaire.
