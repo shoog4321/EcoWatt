@@ -1,8 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed in every build (Flutter only adds it to debug builds) to reach Supabase and the backend. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- usesCleartextTraffic: the backend runs on the laptop over plain http (http://<laptop IP>:8080, or
+         http://10.0.2.2:8080 on the emulator), which Android 9+ blocks by default. -->
     <application
         android:label="EcoWatt"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
